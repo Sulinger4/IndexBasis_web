@@ -7,9 +7,10 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <meta name="description" content="四大股指期货基差、期内分红校正与年化升贴水率历史走势">
+  <meta name='realtime-basis-url' content=''>
   <meta name="color-scheme" content="light">
   <title>股指期货基差监控</title>
-  <link rel="stylesheet" href="./styles.css?v=20261123-static">
+  <link rel="stylesheet" href="./styles.css?v=20261130-realtime">
 </head>
 <body>
   <main>
@@ -38,6 +39,23 @@
     </section>
 
     <div id="notice" class="notice" hidden></div>
+
+    <section id="realtime-basis" class="realtime-panel" aria-labelledby="realtime-title">
+      <header class="realtime-head">
+        <h2 id="realtime-title">基差实时监控表</h2>
+        <p class="realtime-status muted" role="status">正在读取盘中行情</p>
+      </header>
+      <div class="realtime-indices" role="group" aria-label="盘中监控指数">
+        <button type="button" data-realtime-prefix="IH" aria-pressed="true">上证50</button>
+        <button type="button" data-realtime-prefix="IF" aria-pressed="false">沪深300</button>
+        <button type="button" data-realtime-prefix="IC" aria-pressed="false">中证500</button>
+        <button type="button" data-realtime-prefix="IM" aria-pressed="false">中证1000</button>
+      </div>
+      <div class="realtime-scroll">
+        <table aria-label="合约盘中指标"><thead><tr></tr></thead><tbody></tbody></table>
+      </div>
+      <p class="muted realtime-note">米筐 RQData · 交易时段每分钟更新 · 期内分红为米筐预测</p>
+    </section>
 
     <section class="toolbar" aria-label="行情筛选">
       <div class="filter-block">
@@ -131,5 +149,6 @@
     </footer>
   </main>
   <script src="./app.js?v=20261123-static" defer></script>
+  <script src="./realtime.js?v=1" defer></script>
 </body>
 </html>

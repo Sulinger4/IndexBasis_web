@@ -6,6 +6,7 @@ on:
       - index.html
       - app.js
       - styles.css
+      - realtime.js
       - .github/workflows/pages.yml
       - scripts/build_pages.py
       - data/mysql-snapshot.json
@@ -30,6 +31,7 @@ jobs:
       - name: Build static site from this repository MySQL snapshot
         id: build
         env:
+          REALTIME_BASIS_URL: ${{ vars.REALTIME_BASIS_URL }}
           REPOSITORY_OWNER: ${{ github.repository_owner }}
           REPOSITORY_NAME: ${{ github.event.repository.name }}
         run: |

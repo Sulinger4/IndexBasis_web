@@ -8,6 +8,8 @@ from datetime import date, datetime, timedelta
 from hashlib import sha256
 import json
 import os
+from html import escape
+from urllib.parse import urlsplit
 from pathlib import Path
 import shutil
 from urllib.request import urlopen
@@ -84,7 +86,7 @@ def write_bundle(directory: Path, payload: dict) -> None:
     (directory / "manifest.json").write_bytes(json_bytes(manifest))
 
 
-def deployment_signature(payload: dict) -> str:
+def deployment_signature(payload: dict, realtime_url: str = "") -> str:
     ignored = {"capturedAt", "periodDividendUpdatedAt"}
     values = {key: value for key, value in payload.items() if key not in ("updatedAt", "rows")}
     values["rows"] = sorted(
@@ -93,7 +95,8 @@ def deployment_signature(payload: dict) -> str:
         key=lambda row: (row["date"], row["contract"]),
     )
     digest = sha256(json_bytes(values))
-    for name in ("index.html", "app.js", "styles.css", ".nojekyll"):
+    digest.update(json_bytes(realtime_url))
+    for name in ("index.html", "app.js", "styles.css", "realtime.js", ".nojekyll"):
         digest.update(name.encode())
         digest.update((SITE / name).read_bytes())
     return digest.hexdigest()
@@ -115,11 +118,16 @@ def main() -> None:
     parser.add_argument("--snapshot", type=Path, default=SITE / "data" / "mysql-snapshot.json",
                         help="Read the MySQL export stored in this repository.")
     parser.add_argument("--compare-url", help="Previously deployed signature URL")
+    parser.add_argument("--realtime-url", default=os.environ.get("REALTIME_BASIS_URL", "").strip())
     args = parser.parse_args()
+    if args.realtime_url:
+        endpoint = urlsplit(args.realtime_url)
+        if endpoint.scheme != "https" or not endpoint.hostname or endpoint.username or endpoint.password:
+            parser.error("--realtime-url must be a public HTTPS endpoint")
 
     payload = load_payload(args.snapshot)
     validate(payload)
-    signature = deployment_signature(payload)
+    signature = deployment_signature(payload, args.realtime_url)
     changed = not args.compare_url or current_signature(args.compare_url) != signature
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf8") as handle:
@@ -128,8 +136,15 @@ def main() -> None:
         print("Data and frontend match the deployed site; skipping deployment.")
         return
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    for name in ("index.html", "app.js", "styles.css", ".nojekyll"):
+    for name in ("index.html", "app.js", "styles.css", "realtime.js", ".nojekyll"):
         shutil.copyfile(SITE / name, args.output_dir / name)
+    if args.realtime_url:
+        page = args.output_dir / "index.html"
+        template = page.read_text(encoding="utf-8")
+        page.write_text(template.replace(
+            "name='realtime-basis-url' content=''",
+            f"name='realtime-basis-url' content='{escape(args.realtime_url, quote=True)}'",
+        ), encoding="utf-8")
     write_bundle(args.output_dir / "data" / "fast", payload)
     (args.output_dir / "_deployment.json").write_bytes(json_bytes({"signature": signature}))
     print(f"Built {len(payload['rows']):,} rows, latest trading date {payload['sourceDate']}.")
