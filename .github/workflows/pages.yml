@@ -7,6 +7,7 @@ on:
       - app.js
       - styles.css
       - realtime.js
+      - realtime-url.txt
       - .github/workflows/pages.yml
       - scripts/build_pages.py
       - data/mysql-snapshot.json

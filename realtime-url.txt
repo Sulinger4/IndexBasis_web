@@ -1,0 +1,1 @@
+https://probe-gulf-minolta-carnival.trycloudflare.com/api/realtime

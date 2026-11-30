@@ -120,6 +120,9 @@ def main() -> None:
     parser.add_argument("--compare-url", help="Previously deployed signature URL")
     parser.add_argument("--realtime-url", default=os.environ.get("REALTIME_BASIS_URL", "").strip())
     args = parser.parse_args()
+    checked_in_endpoint = SITE / "realtime-url.txt"
+    if not args.realtime_url and checked_in_endpoint.is_file():
+        args.realtime_url = checked_in_endpoint.read_text(encoding="utf-8").strip()
     if args.realtime_url:
         endpoint = urlsplit(args.realtime_url)
         if endpoint.scheme != "https" or not endpoint.hostname or endpoint.username or endpoint.password:
