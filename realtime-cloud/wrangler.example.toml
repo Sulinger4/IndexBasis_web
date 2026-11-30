@@ -1,0 +1,9 @@
+name = "indexbasis-realtime"
+main = "worker.mjs"
+compatibility_date = "2026-04-21"
+workers_dev = true
+
+[[d1_databases]]
+binding = "SNAPSHOTS"
+database_name = "indexbasis-realtime"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"

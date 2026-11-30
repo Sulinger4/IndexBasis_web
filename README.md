@@ -8,3 +8,5 @@
 - 前端改动在 D 盘 IndexBasisWeb-realtime 工作树的 realtime-monitor 分支。预览网站端口为 8000。公网部署需在新站仓库设置变量 REALTIME_BASIS_URL 为固定 HTTPS 入口（完整 /api/realtime 地址），再运行 Pages 工作流。公开入口应仅转发实时只读接口，并确认米筐数据展示权限。详见下方公网接入配置。
 
 公网部署沿用现有 Cloudflare Quick Tunnel。实时服务在本机 18091 提供预览，并在回环端口 18090 为旧隧道提供相同的只读快照。公开 URL 配在 realtime-url.txt，仓库变量 REALTIME_BASIS_URL 可覆盖。Quick Tunnel 进程重启时地址会变，届时需更新地址并重新部署，长期运行可换成固定 HTTPS 入口。
+
+Cloudflare Workers + D1 的本地实现与部署说明见 [realtime-cloud](realtime-cloud/README.md)。当前线上仍使用临时隧道，完成云端配置并验证后再切换。
