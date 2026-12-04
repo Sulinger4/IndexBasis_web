@@ -1,1 +1,1 @@
-https://indexbasis-realtime.realtime-cloud.workers.dev/api/realtime
+https://indexbasis-realtime-api.pages.dev/api/realtime

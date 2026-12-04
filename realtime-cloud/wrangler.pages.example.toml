@@ -1,0 +1,8 @@
+name = "indexbasis-realtime-api"
+compatibility_date = "2026-04-21"
+pages_build_output_dir = "./pages-public"
+
+[[d1_databases]]
+binding = "SNAPSHOTS"
+database_name = "indexbasis-realtime"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"

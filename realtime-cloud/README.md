@@ -37,3 +37,9 @@ GitHub Pages 仍使用原来的网址和日频数据。Windows 登录任务 Inde
 ## 运行方式
 
 D1 只保留一条记录，重试不会累积历史。采集机断网时，云端继续返回上次快照，交易时段超过两分钟标为滞后。关机后重新开机并登录同一个 Windows 用户即可续跑，无需重新部署。公开访问仅提供快照字段，上传需要密钥，网页中不包含上传密钥。
+
+## 不使用系统代理的 Pages 入口
+
+如果采集机无法直连 workers.dev，但可以直连 pages.dev，可部署 functions/api/realtime.js。它复用 worker.mjs 的读写逻辑和原有 D1 绑定。复制 wrangler.pages.example.toml 为 wrangler.pages.toml 并填写现有 D1 ID，然后创建 Pages 项目并部署 pages-public。给 Pages 项目配置 UPLOAD_TOKEN。验证带密钥写入和公开读取后，把本机上传配置改到新的 /api/realtime URL，使用 realtime_cloud_upload.py 的 --direct；再更新 GitHub Pages 的 realtime-url.txt。保留旧接口至新链路验证成功。
+
+Windows 登录任务仍在登录后启动，-CloudOnly 模式不使用临时隧道。
