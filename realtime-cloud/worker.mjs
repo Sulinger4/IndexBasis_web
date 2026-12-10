@@ -60,7 +60,12 @@ function snapshotForStorage(input, now) {
     return { prefix, contract, ...Object.fromEntries([...REQUIRED, ...ADJUSTED].map((key) => [key, metrics[key]])) };
   });
   if (!PREFIXES.every((prefix) => counts[prefix] === 4)) throw new Error("incomplete contract group");
+  const display = Date.parse(snapshot.displayQuoteTime);
+  const quoteDate = new Date(newest + 8 * 3600000).toISOString().slice(0, 10);
+  const close = Date.parse(quoteDate + "T15:00:00+08:00");
+  const closingDisplay = display === close && newest >= close - 60000 && newest < close && now >= close + 60000;
   return { marketDate, tradingDay, snapshot: {
+    ...(closingDisplay ? { displayQuoteTime: new Date(display).toISOString() } : {}),
     source, quoteTime: new Date(newest).toISOString(),
     oldestQuoteTime: new Date(oldest).toISOString(), rows: clean,
   } };

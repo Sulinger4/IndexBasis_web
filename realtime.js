@@ -54,7 +54,7 @@
   }
 
   function setStatus(label) {
-    const time = snapshot ? " · 行情时间 " + quoteClock.format(new Date(snapshot.quoteTime)) : "";
+    const time = snapshot ? " · 行情时间 " + quoteClock.format(new Date(snapshot.displayQuoteTime ?? snapshot.quoteTime)) : "";
     status.textContent = label + time;
   }
 
